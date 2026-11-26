@@ -146,10 +146,6 @@ function ArchiveSummaryPage() {
             <span className="metric-label">Production Deliverables</span>
           </div>
           <div className="archive-metric-item">
-            <span className="metric-num">70+</span>
-            <span className="metric-label">Projects Guided</span>
-          </div>
-          <div className="archive-metric-item">
             <span className="metric-num">2.8+</span>
             <span className="metric-label">Years SDE Exp</span>
           </div>
@@ -293,10 +289,6 @@ function MobileProjectDeck({
               <div className="archive-deck-metric">
                 <span className="metric-val">9+</span>
                 <span className="metric-txt">Production Deliverables</span>
-              </div>
-              <div className="archive-deck-metric">
-                <span className="metric-val">70+</span>
-                <span className="metric-txt">Projects Guided</span>
               </div>
               <div className="archive-deck-metric">
                 <span className="metric-val">2.8+</span>

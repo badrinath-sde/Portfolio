@@ -29,15 +29,6 @@ export default function WorkShowcase() {
       gradient: "linear-gradient(135deg, #10b981 0%, #06b6d4 100%)",
     },
     {
-      id: "projects-supported",
-      stat: "70+",
-      title: "Projects Supported",
-      subtitle: "Guided developers & built academic/hardware systems",
-      items: ["Full-Stack Dev", "Deep Debugging", "Backend Architecture", "Technical Mentoring"],
-      color: "#8b5cf6",
-      gradient: "linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)",
-    },
-    {
       id: "efficiency-boost",
       stat: "40–60%",
       title: "Efficiency Improved",

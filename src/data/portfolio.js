@@ -13,7 +13,6 @@ export const personalInfo = {
   },
   stats: [
     { value: "2.8 Yrs", label: "Professional Experience" },
-    { value: "70+", label: "Projects Guided & Supported" },
     { value: "6+", label: "Real-World Client Projects" },
     { value: "40–60%", label: "Workflow Effort Reduced" },
   ],
@@ -322,7 +321,6 @@ export const experience = [
       "Designed backend modules using PHP and MySQL, reducing manual workflow effort by approximately 40%.",
       "Guided junior developers in MERN Stack, Python, Embedded Systems, and IoT development while assisting in project architecture and debugging.",
       "Reviewed, debugged, and optimized application code while providing architectural guidance and production issue resolution.",
-      "Guided and supported 70+ academic and client-based projects involving full-stack and hardware-integrated systems.",
       "Worked directly with clients to gather requirements and implement production enhancements.",
     ],
   },

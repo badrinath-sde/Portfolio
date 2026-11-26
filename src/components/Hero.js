@@ -88,7 +88,7 @@ export default function Hero() {
     },
   ];
 
-  // Phase 2: 4 Showcase Cards (Steps 5, 6, 7, 8)
+  // Phase 2: 3 Showcase Cards (Steps 6, 7, 8)
   const showcaseCards = [
     {
       id: "prod-products",
@@ -107,14 +107,6 @@ export default function Hero() {
       items: ["Logistics Automation", "Interior Business App", "Temple CMS", "Live Tracking"],
     },
     {
-      id: "projects-supported",
-      stat: "70+",
-      title: "Projects Supported",
-      shortTitle: "Mentoring",
-      subtitle: "Guided developers & built academic/hardware systems",
-      items: ["Full-Stack Dev", "Deep Debugging", "Backend Architecture", "Technical Mentoring"],
-    },
-    {
       id: "efficiency-boost",
       stat: "40–60%",
       title: "Efficiency Improved",
@@ -124,8 +116,8 @@ export default function Hero() {
     },
   ];
 
-  // Total steps = 9 (1..3 phrase, 4 phrase complete holding step, 5 intro title, 6..9 cards)
-  const totalSteps = 9;
+  // Total steps = 8 (1..3 phrase, 4 phrase complete holding step, 5 intro title, 6..8 cards)
+  const totalSteps = 8;
 
   // GSAP ScrollTrigger: Pins Hero to the top of the viewport,
   // with a generous 5400px runway giving each count card plenty of slow, comfortable reading time!
@@ -133,7 +125,7 @@ export default function Hero() {
     () => {
       if (!heroRef.current) return;
 
-      const cardSnapPoints = [0, 0.10, 0.17, 0.24, 0.365, 0.52, 0.66, 0.80, 0.935];
+      const cardSnapPoints = [0, 0.10, 0.17, 0.24, 0.365, 0.54, 0.72, 0.935];
 
       const st = ScrollTrigger.create({
         trigger: heroRef.current,
@@ -153,7 +145,7 @@ export default function Hero() {
           // Balanced plateaus:
           // Phrase steps (0.00 to 0.28) (~1400px)
           // "WORK THAT I'VE DONE" intro title (0.28 to 0.45) (~850px: balanced sweet spot)
-          // 4 Count Showcase Cards (0.45 to 1.00) (~2750px total, ~690px per card)
+          // 3 Count Showcase Cards (0.45 to 1.00) (~2750px total, ~917px per card)
           let step = 0;
           if (p < 0.07) {
             step = 0;
@@ -164,15 +156,13 @@ export default function Hero() {
           } else if (p < 0.28) {
             step = 3;
           } else if (p < 0.45) {
-            step = 5; // Stage 2 "WORK THAT I'VE DONE." (~850px runway, fast enough to not drag)
-          } else if (p < 0.59) {
-            step = 6; // Card 0: "04+ Production Products" (~700px runway)
-          } else if (p < 0.73) {
-            step = 7; // Card 1: "06+ Client Projects" (~700px runway)
-          } else if (p < 0.87) {
-            step = 8; // Card 2: "70+ Projects Supported" (~700px runway)
+            step = 5; // Stage 2 "WORK THAT I'VE DONE." (~850px runway)
+          } else if (p < 0.63) {
+            step = 6; // Card 0: "04+ Production Products" (~900px runway)
+          } else if (p < 0.81) {
+            step = 7; // Card 1: "06+ Client Projects" (~900px runway)
           } else {
-            step = 9; // Card 3: "40–60% Efficiency Boost" (~650px runway)
+            step = 8; // Card 2: "40-60% Efficiency Improved" (~950px runway)
           }
 
           if (step !== stepRef.current) {
@@ -197,7 +187,7 @@ export default function Hero() {
   const isStage2 = activeStep === 5;
   const isStage3 = activeStep >= 6;
 
-  const cardIndex = Math.max(0, Math.min(3, activeStep - 6));
+  const cardIndex = Math.max(0, Math.min(2, activeStep - 6));
 
   useEffect(() => {
     if (activeStep >= 6) {
@@ -420,10 +410,6 @@ export default function Hero() {
                       <div className="metric-cell">
                         <span className="metric-val">6+</span>
                         <span className="metric-lbl">Production</span>
-                      </div>
-                      <div className="metric-cell">
-                        <span className="metric-val">70+</span>
-                        <span className="metric-lbl">Guided</span>
                       </div>
                     </div>
                   </div>

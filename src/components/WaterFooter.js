@@ -336,7 +336,7 @@ export default function WaterFooter() {
         effectiveTilt = -gamma;
       }
 
-      targetGyroGamma = Math.max(-42, Math.min(42, effectiveTilt));
+      targetGyroGamma = Math.max(-25, Math.min(25, effectiveTilt));
     };
 
     const onDeviceShake = () => {
@@ -345,8 +345,8 @@ export default function WaterFooter() {
       addRipple(width * 0.78, 6.5, 160);
       createSplash(width * (0.25 + Math.random() * 0.5), BASELINE_Y, 12, 3.4);
 
-      // Duck pops up with a playful bounce
-      duck.vy = -5.4;
+      // Duck pops up with a gentle bounce
+      duck.vy = -2.8;
 
       // Fishes get startled into a flurry of excited swimming
       fishes.forEach((f) => {
@@ -393,8 +393,8 @@ export default function WaterFooter() {
       lastAccZ = z;
 
       const now = performance.now();
-      // High-energy phone shake threshold (delta > 22 m/s²) with cooldown
-      if (delta > 22 && now - lastShakeTime > 750) {
+      // High-energy phone shake threshold (delta > 32 m/s²) with cooldown
+      if (delta > 32 && now - lastShakeTime > 750) {
         lastShakeTime = now;
         onDeviceShake();
       }
@@ -578,14 +578,14 @@ export default function WaterFooter() {
         const dt = Math.max(0.001, Math.min(rawDt, 0.05)) || 0.016;
         lastTime = safeTime;
 
-        smoothGyroGamma += (targetGyroGamma - smoothGyroGamma) * 0.08;
+        smoothGyroGamma += (targetGyroGamma - smoothGyroGamma) * 0.035;
         if (isNaN(smoothGyroGamma)) smoothGyroGamma = 0;
 
         // Dynamic slosh ripples when tilt angle shifts actively
         const gyroVel = targetGyroGamma - smoothGyroGamma;
-        if (Math.abs(gyroVel) > 5.5 && Math.random() < 0.22) {
+        if (Math.abs(gyroVel) > 9 && Math.random() < 0.15) {
           const sloshX = gyroVel > 0 ? width * 0.78 : width * 0.22;
-          addRipple(sloshX, Math.min(4.5, Math.abs(gyroVel) * 0.35), 115);
+          addRipple(sloshX, Math.min(3.5, Math.abs(gyroVel) * 0.25), 115);
         }
 
         // Update interactive ripples
@@ -605,7 +605,7 @@ export default function WaterFooter() {
           const x = i * NODE_SPACING;
           const normalizedX = (i / Math.max(1, nodeCount - 1) - 0.5) * 2;
           // Natural fluid physics: tilting phone right (positive gamma) causes right side to rise (lower Y)
-          const gyroSlope = (smoothGyroGamma / 35) * 16;
+          const gyroSlope = (smoothGyroGamma / 50) * 10;
           const tiltDisp = -normalizedX * gyroSlope;
 
           // Rich, visible harmonic waves
@@ -648,9 +648,9 @@ export default function WaterFooter() {
           }
 
           // Natural gyro drift down the water slope towards tilted side
-          const gyroAccel = Math.sin((smoothGyroGamma * Math.PI) / 180) * 125;
+          const gyroAccel = Math.sin((smoothGyroGamma * Math.PI) / 180) * 55;
           duck.vx += (isNaN(gyroAccel) ? 0 : gyroAccel) * dt;
-          duck.vx *= 0.94;
+          duck.vx *= 0.88;
           duck.x += duck.vx * dt * 60;
 
           // Boundaries

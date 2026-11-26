@@ -55,7 +55,6 @@ const MILESTONES = [
       "Spearheaded backend architecture and operational workflow optimization for enterprise ERP and CRM platforms used in high-volume internal business operations.",
     stats: [
       { label: "Effort Saved", value: "40%" },
-      { label: "Projects Mentored", value: "70+" },
       { label: "Tenure", value: "2.8+ Yrs" },
     ],
     highlights: [
@@ -63,7 +62,6 @@ const MILESTONES = [
       "Designed backend modules using PHP and MySQL, reducing manual workflow effort by approximately 40%.",
       "Guided junior developers in MERN Stack, Python, Embedded Systems, and IoT development while assisting in project architecture and debugging.",
       "Reviewed, debugged, and optimized application code while providing architectural guidance and production issue resolution.",
-      "Guided and supported 70+ academic and client-based projects involving full-stack and hardware-integrated systems.",
       "Worked directly with clients to gather requirements and implement production enhancements.",
     ],
   },

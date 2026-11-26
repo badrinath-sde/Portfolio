@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -14,12 +14,12 @@ export default function Navbar() {
     };
     window.addEventListener("scroll", handleScroll);
 
-    // Read stored theme preference (default to 'light')
+    // Read stored theme preference (default to 'dark')
     const initTimer = setTimeout(() => {
       const currentTheme =
         document.documentElement.getAttribute("data-theme") ||
         localStorage.getItem("portfolio-theme") ||
-        "light";
+        "dark";
       setTheme(currentTheme);
       document.documentElement.setAttribute("data-theme", currentTheme);
     }, 0);
