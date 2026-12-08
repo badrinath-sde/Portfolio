@@ -126,43 +126,30 @@ export default function Experience() {
         const pathLen = trackPathRef.current.getTotalLength();
         setTotalPathLength(pathLen);
 
-        const initPt = trackPathRef.current.getPointAtLength(pathLen * 0.05);
+        const initPt = trackPathRef.current.getPointAtLength(pathLen * 0.02);
         setPuckPos({ x: initPt.x, y: initPt.y });
-        setScrollProgress(0.05);
+        setScrollProgress(0);
+        setTrackPathProgress(0.02);
 
         const st = ScrollTrigger.create({
           trigger: containerRef.current,
           pin: true,
           start: "top top",
-          end: "+=4200", // Comfortable runway allowing natural pacing
-          scrub: 0.12,   // Butter-smooth, instantaneous tracking without overshoot
+          end: "+=2200", // Snappy runway so every scroll immediately moves the track
+          scrub: 0.1,
           onUpdate: (self) => {
             const p = self.progress; // 0.0 to 1.0
             setScrollProgress(p);
 
-            // 3 Distinct Milestone Zones with stable reading ranges:
-            const nextIdx = p < 0.40 ? 0 : p < 0.75 ? 1 : 2;
+            // 3 Distinct Milestone Zones with responsive switching
+            const nextIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
             if (nextIdx !== activeIndexRef.current) {
               activeIndexRef.current = nextIdx;
               setActiveIndex(nextIdx);
             }
 
-            // Piecewise smooth puck glide along curvy SVG track:
-            let pathProgress = 0.05;
-            if (p <= 0.15) {
-              pathProgress = 0.05;
-            } else if (p <= 0.55) {
-              const t = (p - 0.15) / (0.55 - 0.15);
-              pathProgress = 0.05 + t * (0.50 - 0.05);
-            } else if (p <= 0.72) {
-              pathProgress = 0.50;
-            } else if (p <= 0.94) {
-              const t = (p - 0.72) / (0.94 - 0.72);
-              pathProgress = 0.50 + t * (0.98 - 0.50);
-            } else {
-              pathProgress = 0.98;
-            }
-
+            // Continuous puck glide with zero frozen dead zones
+            const pathProgress = 0.02 + p * 0.96;
             setTrackPathProgress(pathProgress);
 
             const pt = trackPathRef.current.getPointAtLength(pathLen * pathProgress);
@@ -182,7 +169,7 @@ export default function Experience() {
   const scrollToMilestone = (index) => {
     if (scrollTriggerRef.current) {
       const st = scrollTriggerRef.current;
-      const targetP = index === 0 ? 0.05 : index === 1 ? 0.60 : 0.96;
+      const targetP = index === 0 ? 0.0 : index === 1 ? 0.5 : 1.0;
       const targetY = st.start + (st.end - st.start) * targetP;
       window.scrollTo({
         top: targetY,
@@ -211,6 +198,12 @@ export default function Experience() {
   };
 
   const currentMilestone = MILESTONES[activeIndex];
+  const milestoneProgress =
+    activeIndex === 0
+      ? Math.min(1, Math.max(0, scrollProgress / 0.34))
+      : activeIndex === 1
+      ? Math.min(1, Math.max(0, (scrollProgress - 0.34) / (0.68 - 0.34)))
+      : Math.min(1, Math.max(0, (scrollProgress - 0.68) / (1.0 - 0.68)));
 
   return (
     <section className="experience-hijack-wrapper" ref={containerRef} id="experience">
@@ -394,8 +387,15 @@ export default function Experience() {
               </div>
 
               <div className="track-scroll-instruction">
-                <span className="track-wheel-dot"></span>
-                <span>Scroll to travel down track</span>
+                <span
+                  className="track-wheel-dot"
+                  style={{ backgroundColor: currentMilestone.accent }}
+                ></span>
+                <span>
+                  {scrollProgress > 0.94
+                    ? "End of timeline • Scroll to continue"
+                    : `Scroll to advance • ${Math.round(scrollProgress * 100)}%`}
+                </span>
               </div>
             </div>
 
@@ -405,6 +405,8 @@ export default function Experience() {
                 key={currentMilestone.id}
                 className="hijacked-experience-card"
                 style={{
+                  position: "relative",
+                  overflow: "hidden",
                   "--card-accent": currentMilestone.accent,
                   "--card-glow": currentMilestone.glow,
                 }}
@@ -495,7 +497,7 @@ export default function Experience() {
                       <button
                         key={dotIdx}
                         type="button"
-                        onClick={() => goToMilestone(dotIdx)}
+                        onClick={() => scrollToMilestone(dotIdx)}
                         className={`stepper-dot ${activeIndex === dotIdx ? "is-active" : ""}`}
                         style={{
                           backgroundColor:
@@ -526,6 +528,31 @@ export default function Experience() {
                         : "Next ↓"}
                     </span>
                   </button>
+                </div>
+
+                {/* Bottom Highlighted Progress Bar (Fills per milestone, switches on completion) */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: "4px",
+                    background: "rgba(255, 255, 255, 0.08)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      background: `linear-gradient(90deg, ${currentMilestone.accent}88 0%, ${currentMilestone.accent} 100%)`,
+                      transformOrigin: "left center",
+                      transform: `scaleX(${Math.max(0.02, milestoneProgress)})`,
+                      boxShadow: `0 0 12px ${currentMilestone.glow}`,
+                    }}
+                  />
                 </div>
               </div>
             </div>

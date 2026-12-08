@@ -47,9 +47,12 @@ export default function WaterFooter() {
       });
     };
 
-    // Gyroscope tilt & motion state
+    // Gyroscope tilt & trapped-water slosh oscillator state
     let targetGyroGamma = 0;
+    let prevTargetGamma = 0;
     let smoothGyroGamma = 0;
+    let sloshAngle = 0;
+    let sloshVel = 0;
     let lastAccX = 0;
     let lastAccY = 0;
     let lastAccZ = 0;
@@ -336,7 +339,7 @@ export default function WaterFooter() {
         effectiveTilt = -gamma;
       }
 
-      targetGyroGamma = Math.max(-25, Math.min(25, effectiveTilt));
+      targetGyroGamma = Math.max(-38, Math.min(38, effectiveTilt));
     };
 
     const onDeviceShake = () => {
@@ -345,8 +348,8 @@ export default function WaterFooter() {
       addRipple(width * 0.78, 6.5, 160);
       createSplash(width * (0.25 + Math.random() * 0.5), BASELINE_Y, 12, 3.4);
 
-      // Duck pops up with a gentle bounce
-      duck.vy = -2.8;
+      // Duck pops up with a gentle buoyant bob
+      duck.vy = -3.4;
 
       // Fishes get startled into a flurry of excited swimming
       fishes.forEach((f) => {
@@ -386,15 +389,22 @@ export default function WaterFooter() {
       const y = acc.y ?? 0;
       const z = acc.z ?? 0;
 
-      const delta =
-        Math.abs(x - lastAccX) + Math.abs(y - lastAccY) + Math.abs(z - lastAccZ);
+      const dx = x - lastAccX;
+      const dy = y - lastAccY;
+      const dz = z - lastAccZ;
+      const delta = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
       lastAccX = x;
       lastAccY = y;
       lastAccZ = z;
 
+      // Feed lateral phone movement directly into trapped-water slosh momentum
+      if (delta > 3.5 && delta < 45) {
+        sloshVel += Math.max(-28, Math.min(28, dx * 3.8));
+      }
+
       const now = performance.now();
-      // High-energy phone shake threshold (delta > 32 m/s²) with cooldown
-      if (delta > 32 && now - lastShakeTime > 750) {
+      // Energetic phone shake threshold (delta > 24 m/s²) with cooldown
+      if (delta > 24 && now - lastShakeTime > 650) {
         lastShakeTime = now;
         onDeviceShake();
       }
@@ -578,14 +588,25 @@ export default function WaterFooter() {
         const dt = Math.max(0.001, Math.min(rawDt, 0.05)) || 0.016;
         lastTime = safeTime;
 
-        smoothGyroGamma += (targetGyroGamma - smoothGyroGamma) * 0.035;
+        // Responsive gravity leveling + trapped-water slosh spring
+        const gammaDelta = targetGyroGamma - prevTargetGamma;
+        prevTargetGamma = targetGyroGamma;
+        sloshVel += Math.max(-18, Math.min(18, gammaDelta * 1.4));
+
+        smoothGyroGamma += (targetGyroGamma - smoothGyroGamma) * 0.14;
         if (isNaN(smoothGyroGamma)) smoothGyroGamma = 0;
 
-        // Dynamic slosh ripples when tilt angle shifts actively
-        const gyroVel = targetGyroGamma - smoothGyroGamma;
-        if (Math.abs(gyroVel) > 9 && Math.random() < 0.15) {
-          const sloshX = gyroVel > 0 ? width * 0.78 : width * 0.22;
-          addRipple(sloshX, Math.min(3.5, Math.abs(gyroVel) * 0.25), 115);
+        // 2nd-order damped harmonic oscillator for realistic container slosh
+        const sloshSpring = -sloshAngle * 18;
+        sloshVel += sloshSpring * dt;
+        sloshVel *= Math.pow(0.18, dt);
+        sloshAngle += sloshVel * dt;
+        sloshAngle = Math.max(-12, Math.min(12, sloshAngle));
+
+        // Dynamic slosh ripples when water hits container edges
+        if (Math.abs(sloshVel) > 16 && Math.random() < 0.25) {
+          const sloshX = sloshVel > 0 ? width * 0.82 : width * 0.18;
+          addRipple(sloshX, Math.min(4.2, Math.abs(sloshVel) * 0.15), 120);
         }
 
         // Update interactive ripples
@@ -604,9 +625,10 @@ export default function WaterFooter() {
         for (let i = 0; i < nodeCount; i++) {
           const x = i * NODE_SPACING;
           const normalizedX = (i / Math.max(1, nodeCount - 1) - 0.5) * 2;
-          // Natural fluid physics: tilting phone right (positive gamma) causes right side to rise (lower Y)
-          const gyroSlope = (smoothGyroGamma / 50) * 10;
+          // Real trapped-water gravity tilt: tilting right causes right side to rise (lower Y)
+          const gyroSlope = (smoothGyroGamma / 38) * 22;
           const tiltDisp = -normalizedX * gyroSlope;
+          const sloshDisp = normalizedX * sloshAngle + Math.sin(normalizedX * Math.PI) * sloshVel * 0.12;
 
           // Rich, visible harmonic waves
           const wave1 = Math.sin(waveTime * 1.3 + x * 0.007) * 5.5; // primary crest
@@ -624,7 +646,7 @@ export default function WaterFooter() {
           }
 
           nodes[i].y =
-            BASELINE_Y + tiltDisp + wave1 + wave2 + wave3 + rippleDisp;
+            BASELINE_Y + tiltDisp + sloshDisp + wave1 + wave2 + wave3 + rippleDisp;
         }
 
         // 2. DUCK MOTION (Floats firmly upright on the wave surface)
@@ -640,17 +662,23 @@ export default function WaterFooter() {
           const surfaceY = getWaterHeightAt(duckCenterX);
           const targetDuckY = surfaceY - duck.height * 0.65;
 
-          // Follow wave height smoothly with natural bobbing
+          // Buoyancy spring-damper so duck bobs naturally on shakes and waves
           if (typeof duck.y !== "number" || isNaN(duck.y)) {
             duck.y = targetDuckY;
+            duck.vy = 0;
           } else {
-            duck.y += (targetDuckY - duck.y) * 0.22;
+            if (typeof duck.vy !== "number" || isNaN(duck.vy)) duck.vy = 0;
+            const springY = (targetDuckY - duck.y) * 26;
+            duck.vy += springY * dt;
+            duck.vy *= Math.pow(0.08, dt);
+            duck.y += duck.vy * dt * 22;
           }
 
-          // Natural gyro drift down the water slope towards tilted side
-          const gyroAccel = Math.sin((smoothGyroGamma * Math.PI) / 180) * 55;
+          // Gentle, controlled gyro drift down the water slope (never shoots off-screen)
+          const gyroAccel = Math.sin((smoothGyroGamma * Math.PI) / 180) * 32;
           duck.vx += (isNaN(gyroAccel) ? 0 : gyroAccel) * dt;
-          duck.vx *= 0.88;
+          duck.vx *= Math.pow(0.12, dt);
+          duck.vx = Math.max(-2.2, Math.min(2.2, duck.vx));
           duck.x += duck.vx * dt * 60;
 
           // Boundaries
@@ -664,9 +692,12 @@ export default function WaterFooter() {
             duck.vx = 0;
           }
 
-          // Duck always floats firmly upright with a tiny gentle rock (max +/- 2 degrees)
-          const gentleRock = Math.sin(safeTime * 0.0022 + duck.x * 0.01) * 0.035;
-          duck.rotation = gentleRock;
+          // Duck rides the local wave slope gently with subtle upright rocking
+          const leftH = getWaterHeightAt(duckCenterX - 14);
+          const rightH = getWaterHeightAt(duckCenterX + 14);
+          const waveSlopeAngle = Math.atan2(rightH - leftH, 28) * 0.55;
+          const gentleRock = Math.sin(safeTime * 0.0022 + duck.x * 0.01) * 0.03;
+          duck.rotation = waveSlopeAngle + gentleRock;
         }
 
         // Update Duck DOM safely (guaranteed upright, valid CSS numbers)

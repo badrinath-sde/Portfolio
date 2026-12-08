@@ -1,6 +1,7 @@
 import "./globals.css";
 import PageLoader from "@/components/PageLoader";
 import SmoothScroll from "@/components/SmoothScroll";
+import BackToTop from "@/components/BackToTop";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
 const inter = Inter({
@@ -61,6 +62,7 @@ export default function RootLayout({ children }) {
       <body>
         <PageLoader />
         <SmoothScroll />
+        <BackToTop />
         {children}
       </body>
     </html>

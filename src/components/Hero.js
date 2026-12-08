@@ -466,12 +466,8 @@ export default function Hero() {
                 <div className="spotlight-outer-glow glow-left" aria-hidden="true"></div>
                 <div className="spotlight-outer-glow glow-right" aria-hidden="true"></div>
 
-                {/* SPOTLIGHT CARD CONTAINER WITH SIDE ARROWS & OUTER LABELS */}
+                {/* SPOTLIGHT CARD CONTAINER WITH SIDE ARROWS */}
                 <div className="spotlight-card-container-with-arrows">
-                  <div className="spotlight-outer-meta left-meta" aria-hidden="true">
-                    <span>DELIVERABLES</span>
-                  </div>
-
                   <button
                     className="card-nav-arrow arrow-left"
                     onClick={handlePrevCard}
@@ -523,10 +519,6 @@ export default function Hero() {
                       <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
                   </button>
-
-                  <div className="spotlight-outer-meta right-meta" aria-hidden="true">
-                    <span>IMPACT</span>
-                  </div>
                 </div>
 
                 {/* OUTSIDE THE CARD: Interactive Milestone Pills */}

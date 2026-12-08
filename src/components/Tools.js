@@ -716,14 +716,6 @@ export default function Tools() {
                   );
                 })}
               </div>
-
-              {/* Interactive physics hint card */}
-              <div className="tools-physics-hint-card">
-                <span className="physics-hint-sparkle">✦</span>
-                <span className="physics-hint-text">
-                  Interactive Physics • Drag, fling & collide bubbles freely
-                </span>
-              </div>
             </div>
           </div>
 

@@ -1,7 +1,30 @@
+import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { projects } from "@/data/portfolio";
+
+import oliveAndSikesImg from "@/assest/OliveAndSkies.png";
+import sannedhanImg from "@/assest/Sannedhan.png";
+import sakthiClassifiedsImg from "@/assest/SakthiClassifieds.png";
+import hanvithJobsImg from "@/assest/wq.png";
+import erpCrmImg from "@/assest/Techvolt.png";
+import rkEngineeringImg from "@/assest/RKEngineering.png";
+import svLogisticsImg from "@/assest/SVLogistics.png";
+import yuvaCargoImg from "@/assest/Yuvacargo.png";
+import thirumoolarImg from "@/assest/tirumoolargurupeedam.png";
+
+const projectImages = {
+  "etsy-printify-automation": oliveAndSikesImg,
+  "sannedhan-homes": sannedhanImg,
+  "sakthi-classifieds": sakthiClassifiedsImg,
+  "hanvith-jobs": hanvithJobsImg,
+  "company-erp-crm": erpCrmImg,
+  "rk-engineering-works": rkEngineeringImg,
+  "sv-logistics": svLogisticsImg,
+  "yuva-cargo-movers": yuvaCargoImg,
+  "thirumoolar-gurupeedam": thirumoolarImg,
+};
 
 export const metadata = {
   title: "Projects Archive — Badrinath M H",
@@ -9,7 +32,59 @@ export const metadata = {
     "Explore 9 production & freelance client projects built by Badrinath M H — Olive & Sikes, Saneedhan Homes, Sakthi Classifieds, Hanvith Jobs, ERP & CRM, RK Engineering Works, SV Logistics, Yuva Cargo Movers, and Thirumoolar Gurupeedam.",
 };
 
-function ProjectMockupLarge({ color, type }) {
+function ProjectMockupLarge({ color, type, image, name }) {
+  if (image) {
+    return (
+      <div
+        className="project-mockup"
+        style={{
+          width: "100%",
+          maxWidth: "560px",
+          borderRadius: "12px",
+          border: `1px solid ${color}33`,
+          background: "#0b1120",
+          overflow: "hidden",
+          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45)",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div className="project-mockup-toolbar">
+          <span className="mockup-dot" style={{ backgroundColor: "#ef4444", opacity: 0.85 }}></span>
+          <span className="mockup-dot" style={{ backgroundColor: "#f59e0b", opacity: 0.85 }}></span>
+          <span className="mockup-dot" style={{ backgroundColor: "#10b981", opacity: 0.85 }}></span>
+          <span
+            style={{
+              marginLeft: "8px",
+              fontSize: "0.7rem",
+              fontFamily: "var(--font-mono)",
+              color: "var(--text-muted)",
+              opacity: 0.8,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {name}
+          </span>
+        </div>
+        <div style={{ width: "100%", overflow: "hidden", backgroundColor: "#0a0f1c" }}>
+          <Image
+            src={image}
+            alt={`${name} preview`}
+            placeholder="blur"
+            sizes="(max-width: 960px) 100vw, 560px"
+            style={{
+              width: "100%",
+              height: "auto",
+              display: "block",
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (type === "chart") {
     return (
       <div className="project-mockup" style={{ width: "90%", height: "80%" }}>
@@ -128,9 +203,8 @@ export default function ProjectsPage() {
                 className="project-detail-card"
               >
                 <div
-                  className={`project-detail-layout ${
-                    index % 2 !== 0 ? "reverse" : ""
-                  }`}
+                  className={`project-detail-layout ${index % 2 !== 0 ? "reverse" : ""
+                    }`}
                 >
                   <div className="project-detail-content">
                     <div className="project-label" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
@@ -153,11 +227,10 @@ export default function ProjectsPage() {
                                 project.type === "Production"
                                   ? "var(--accent-blue, #3b82f6)"
                                   : "var(--accent-green, #10b981)",
-                              border: `1px solid ${
-                                project.type === "Production"
-                                  ? "rgba(59, 130, 246, 0.3)"
-                                  : "rgba(16, 185, 129, 0.3)"
-                              }`,
+                              border: `1px solid ${project.type === "Production"
+                                ? "rgba(59, 130, 246, 0.3)"
+                                : "rgba(16, 185, 129, 0.3)"
+                                }`,
                             }}
                           >
                             {project.type === "Production" ? "Production Platform" : "Freelance Project"}
@@ -194,8 +267,8 @@ export default function ProjectsPage() {
 
                     <div className="project-links">
                       {project.links.demo &&
-                      project.links.demo.startsWith("http") &&
-                      !project.links.demo.includes("github.com") ? (
+                        project.links.demo.startsWith("http") &&
+                        !project.links.demo.includes("github.com") ? (
                         <a
                           href={project.links.demo}
                           target="_blank"
@@ -271,6 +344,8 @@ export default function ProjectsPage() {
                     <ProjectMockupLarge
                       color={project.color}
                       type={mockupTypes[index % mockupTypes.length]}
+                      image={projectImages[project.id]}
+                      name={project.name}
                     />
                   </div>
                 </div>
