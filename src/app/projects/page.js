@@ -310,7 +310,8 @@ export default function ProjectsPage() {
                         </span>
                       )}
 
-                      {project.tags.includes("Desktop Software") && (
+                      {(project.tags.includes("Desktop Software") ||
+                        project.id === "etsy-printify-automation") && (
                         <span
                           className="project-link"
                           style={{
